@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Home — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="page-shell dashboard-shell">
+    <section class="dashboard-hero card">
+        <div class="dashboard-hero__copy">
+            <p class="eyebrow">Welcome back, {{ current_user["full_name"] }}</p>
+            <h1>WELCOME TO SEHAT META</h1>
+            <p class="dashboard-hero__lead">Your intelligent companion for understanding and managing your health.</p>
+            <div class="dashboard-hero__actions">
+                <a class="primary-btn" href="{{ url_for('report_analyzer_page') }}">Analyze a Medical Report</a>
+                <a class="secondary-btn" href="{{ url_for('assistant_page') }}">Talk to AI Assistant</a>
+                <a class="emergency-btn compact-btn" href="{{ url_for('emergency') }}">Emergency Guide</a>
+            </div>
+        </div>
+        <div class="dashboard-hero__art">
+            <img src="{{ url_for('static', filename='images/care-hero.svg') }}" alt="SEHAT META healthcare platform illustration" />
+        </div>
+    </section>
+
+    <section class="dashboard-cards" aria-label="Core Features">
+        <a class="card feature-tile" href="{{ url_for('assistant_page') }}">
+            <span class="tile-icon tile-icon--green" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <div>
+                <h2>AI Health Assistant</h2>
+                <p>Ask health questions by voice or text in English, Hindi, Gujarati, Telugu, or Tamil and listen to answers.</p>
+            </div>
+            <span class="tile-cta">Open Assistant &rarr;</span>
+        </a>
+
+        <a class="card feature-tile" href="{{ url_for('report_analyzer_page') }}">
+            <span class="tile-icon tile-icon--blue" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <div>
+                <h2>Analyze Medical Report</h2>
+                <p>Upload PDF or photo reports, extract text via OCR, and read or hear simple explanations in your chosen language.</p>
+            </div>
+            <span class="tile-cta">Upload &amp; Analyze &rarr;</span>
+        </a>
+
+        <a class="card feature-tile" href="{{ url_for('medical_records_page') }}">
+            <span class="tile-icon tile-icon--green" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+            </span>
+            <div>
+                <h2>My Medical Records</h2>
+                <p>Securely store, open, update, translate, or delete your personal uploaded medical reports anytime.</p>
+            </div>
+            <span class="tile-cta">Open Vault ({{ recent_reports|length }}{% if recent_reports|length == 4 %}+{% endif %}) &rarr;</span>
+        </a>
+
+        <a class="card feature-tile" href="{{ url_for('health_insights_page') }}">
+            <span class="tile-icon tile-icon--blue" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </span>
+            <div>
+                <h2>Your Health Insights</h2>
+                <p>View personalized general wellness reminders built from your saved profile, reports, and conversations.</p>
+            </div>
+            <span class="tile-cta">View Insights &rarr;</span>
+        </a>
+
+        <a class="card feature-tile" href="{{ url_for('weather_page') }}">
+            <span class="tile-icon tile-icon--green" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </span>
+            <div>
+                <h2>Weather Health Guide</h2>
+                <p>Check local temperature, humidity, rain probability, air quality, and practical daily precautions.</p>
+            </div>
+            <span class="tile-cta">Check Weather &rarr;</span>
+        </a>
+
+        <a class="card feature-tile" href="{{ url_for('hospital_finder') }}">
+            <span class="tile-icon tile-icon--blue" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><path d="M12 8v6M9 11h6"/></svg>
+            </span>
+            <div>
+                <h2>Find Nearby Healthcare</h2>
+                <p>Find relevant hospitals, clinics, and specialists near your location based on your symptoms.</p>
+            </div>
+            <span class="tile-cta">Find Care &rarr;</span>
+        </a>
+    </section>
+
+    <section class="dashboard-summary-grid section-gap">
+        <article class="card summary-panel">
+            <div class="summary-panel__head">
+                <div>
+                    <p class="panel-kicker">Private Vault</p>
+                    <h2>Recent Medical Reports</h2>
+                </div>
+                <a class="secondary-btn compact-btn" href="{{ url_for('medical_records_page') }}">View All</a>
+            </div>
+            {% if recent_reports %}
+            <ul class="compact-list">
+                {% for report in recent_reports %}
+                <li class="compact-list__item">
+                    <div>
+                        <strong><a href="{{ url_for('medical_record_detail', report_id=report['id']) }}">{{ report['report_name'] }}</a></strong>
+                        <span>{{ report['report_type'] }} &middot; {{ report['created_at'] }} &middot; {{ report['preferred_language'] }}</span>
+                    </div>
+                    <a class="secondary-btn compact-btn" href="{{ url_for('medical_record_detail', report_id=report['id']) }}">Open</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty-state">
+                <p>You have not saved any medical reports yet.</p>
+                <a class="primary-btn compact-btn" href="{{ url_for('report_analyzer_page') }}">Upload Your First Report</a>
+            </div>
+            {% endif %}
+        </article>
+
+        <article class="card summary-panel">
+            <div class="summary-panel__head">
+                <div>
+                    <p class="panel-kicker">Personalized Guidance</p>
+                    <h2>Latest Health Insights</h2>
+                </div>
+                <a class="secondary-btn compact-btn" href="{{ url_for('health_insights_page') }}">Full View</a>
+            </div>
+            <ul class="compact-list">
+                {% for card in quick_insights['cards'][:3] %}
+                <li class="compact-list__item compact-list__item--stack">
+                    <strong>{{ card['title'] }}</strong>
+                    <span>{{ card['content'] }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <p class="muted-note">{{ quick_insights['disclaimer'] }}</p>
+        </article>
+
+        <article class="card summary-panel" id="dashboard-weather-widget">
+            <div class="summary-panel__head">
+                <div>
+                    <p class="panel-kicker">Live Local Conditions</p>
+                    <h2>Current Weather Summary</h2>
+                </div>
+                <a class="secondary-btn compact-btn" href="{{ url_for('weather_page') }}">Full Guide</a>
+            </div>
+            <div class="weather-widget-controls">
+                <button id="dash-geolocate-btn" class="secondary-btn compact-btn" type="button">Use My Location</button>
+                <form id="dash-weather-form" class="inline-search-form">
+                    <input id="dash-weather-input" type="text" placeholder="Enter city or town" value="{{ current_user['location'] or '' }}" aria-label="City or town for weather" />
+                    <button class="primary-btn compact-btn" type="submit">Check</button>
+                </form>
+            </div>
+            <div id="dash-weather-output" class="dash-weather-output">
+                <p class="empty-copy">Allow location access or enter your city above to check live weather and health precautions. SEHAT META never assumes your location automatically.</p>
+            </div>
+        </article>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Your Health Insights — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="page-shell">
+    <section class="utility-hero card compact-hero">
+        <div>
+            <p class="eyebrow">Personalized Everyday Wellness</p>
+            <h1>Your Health Insights</h1>
+            <p>
+                General, practical wellness reminders tailored from your saved profile, uploaded medical reports ({{ reports|length }} saved),
+                and recent assistant topics — without asking you to repeat the same details.
+            </p>
+        </div>
+        <div class="summary-hero-actions">
+            <button
+                id="insights-listen-btn"
+                class="speaker-toggle is-on"
+                type="button"
+                data-speech-text="{{ insights['speech_text'] }}"
+                data-speech-lang="{{ insights['language'] }}"
+            >
+                <span class="speaker-toggle__icon" aria-hidden="true"></span>
+                <span>Listen to Insights</span>
+            </button>
+        </div>
+    </section>
+
+    <section class="insights-layout">
+        <form id="insights-profile-form" class="card finder-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div>
+                <p class="panel-kicker">Saved Health Context</p>
+                <h2>Your Profile</h2>
+            </div>
+            <div class="field-group">
+                <label for="insight-lang">Preferred Language</label>
+                <select id="insight-lang" name="preferred_language">
+                    <option value="English" {% if profile['preferred_language'] == 'English' %}selected{% endif %}>English</option>
+                    <option value="Hindi" {% if profile['preferred_language'] == 'Hindi' %}selected{% endif %}>Hindi (हिन्दी)</option>
+                    <option value="Gujarati" {% if profile['preferred_language'] == 'Gujarati' %}selected{% endif %}>Gujarati (ગુજરાતી)</option>
+                    <option value="Telugu" {% if profile['preferred_language'] == 'Telugu' %}selected{% endif %}>Telugu (తెలుగు)</option>
+                    <option value="Tamil" {% if profile['preferred_language'] == 'Tamil' %}selected{% endif %}>Tamil (தமிழ்)</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label for="insight-age">Age Group</label>
+                <select id="insight-age" name="age_group">
+                    <option value="">Not specified</option>
+                    <option value="Child" {% if profile['age_group'] == 'Child' %}selected{% endif %}>Child</option>
+                    <option value="Teen" {% if profile['age_group'] == 'Teen' %}selected{% endif %}>Teen</option>
+                    <option value="Adult" {% if profile['age_group'] == 'Adult' %}selected{% endif %}>Adult</option>
+                    <option value="Older adult" {% if profile['age_group'] == 'Older adult' %}selected{% endif %}>Older adult</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label for="insight-conditions">Existing Health Conditions</label>
+                <textarea id="insight-conditions" name="conditions" rows="2" placeholder="e.g. Diabetes, BP, Asthma">{{ profile['conditions'] }}</textarea>
+            </div>
+            <div class="field-group">
+                <label for="insight-medications">Current Medications (User-Provided)</label>
+                <input id="insight-medications" name="medications" type="text" value="{{ profile['medications'] }}" placeholder="e.g. Metformin, BP tablet" />
+            </div>
+            <div class="field-group">
+                <label for="insight-focus">Focus Area</label>
+                <select id="insight-focus" name="focus">
+                    <option value="" {% if not profile['focus'] %}selected{% endif %}>General health</option>
+                    <option value="diabetes" {% if profile['focus'] == 'diabetes' %}selected{% endif %}>Diabetes care</option>
+                    <option value="bp" {% if profile['focus'] == 'bp' %}selected{% endif %}>Blood pressure</option>
+                    <option value="food" {% if profile['focus'] == 'food' %}selected{% endif %}>Food &amp; hydration</option>
+                    <option value="medicine" {% if profile['focus'] == 'medicine' %}selected{% endif %}>Medicine safety</option>
+                </select>
+            </div>
+            <button id="save-refresh-insights-btn" class="primary-btn" type="submit">Save &amp; Refresh Insights</button>
+        </form>
+
+        <section class="insights-content-col">
+            <div id="insights-cards-grid" class="insights-cards-grid">
+                {% for card in insights['cards'] %}
+                <article class="card insight-card insight-card--{{ card['key'] }}">
+                    <p class="panel-kicker">General Wellness</p>
+                    <h2>{{ card['title'] }}</h2>
+                    <p>{{ card['content'] }}</p>
+                </article>
+                {% endfor %}
+            </div>
+
+            <article class="card feature-card accent-card section-gap">
+                <h2>Educational Guidance Notice</h2>
+                <p id="insights-disclaimer-text">{{ insights['disclaimer'] }}</p>
+            </article>
+        </section>
+    </section>
+</main>
+{% endblock %}

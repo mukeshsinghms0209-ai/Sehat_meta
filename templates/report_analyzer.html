@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Medical Report Analyzer — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="page-shell">
+    <section class="utility-hero card">
+        <div>
+            <p class="eyebrow">Multilingual Medical Report Analyzer</p>
+            <h1>Upload any medical report and understand it in your language.</h1>
+            <p>
+                Upload a PDF or photo (JPG, JPEG, PNG) of your blood test, lab sheet, or clinical report.
+                SEHAT META extracts the text, detects the report language, and explains it clearly in English, Hindi, Gujarati, Telugu, or Tamil.
+            </p>
+            <div class="story-points">
+                <span>Supports PDF, JPG, JPEG, PNG</span>
+                <span>Reads &amp; explains across 5 languages</span>
+                <span>Listen aloud with voice playback</span>
+            </div>
+        </div>
+        <img class="hero-inline-art" src="{{ url_for('static', filename='images/care-hero.svg') }}" alt="Medical report analysis illustration" />
+    </section>
+
+    <section class="analyzer-layout">
+        <form id="report-analyzer-form" class="card finder-form" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="field-group">
+                <label for="report-file">1. Select Medical Report (PDF, JPG, JPEG, PNG · Max 10 MB)</label>
+                <input id="report-file" name="report_file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required />
+                <p id="report-file-meta" class="muted-note">Accepted formats: PDF, JPG, JPEG, PNG.</p>
+            </div>
+
+            <div class="field-group">
+                <label for="report-name">2. Report Name (Optional)</label>
+                <input id="report-name" name="report_name" type="text" maxlength="140" placeholder="e.g. Blood Sugar Check - Dec 2026" />
+            </div>
+
+            <div class="form-row-two">
+                <div class="field-group">
+                    <label for="report-source-lang">3. Report Language (OCR Hint)</label>
+                    <select id="report-source-lang" name="report_language">
+                        <option value="auto" selected>Auto Detect</option>
+                        <option value="English">English</option>
+                        <option value="Hindi">Hindi (हिन्दी)</option>
+                        <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+                        <option value="Telugu">Telugu (తెలుగు)</option>
+                        <option value="Tamil">Tamil (தமிழ்)</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="report-target-lang">4. Explain Report In</label>
+                    <select id="report-target-lang" name="preferred_language">
+                        <option value="English" {% if profile['preferred_language'] == 'English' %}selected{% endif %}>English</option>
+                        <option value="Hindi" {% if profile['preferred_language'] == 'Hindi' %}selected{% endif %}>Hindi (हिन्दी)</option>
+                        <option value="Gujarati" {% if profile['preferred_language'] == 'Gujarati' %}selected{% endif %}>Gujarati (ગુજરાતી)</option>
+                        <option value="Telugu" {% if profile['preferred_language'] == 'Telugu' %}selected{% endif %}>Telugu (తెలుగు)</option>
+                        <option value="Tamil" {% if profile['preferred_language'] == 'Tamil' %}selected{% endif %}>Tamil (தமிழ்)</option>
+                    </select>
+                </div>
+            </div>
+
+            <label class="checkbox-inline" for="save-to-vault">
+                <input id="save-to-vault" name="save_to_vault" type="checkbox" value="true" checked />
+                <span>Save report and explanation privately in My Medical Records</span>
+            </label>
+
+            <button id="analyze-submit-btn" class="primary-btn" type="submit">
+                Analyze Medical Report
+            </button>
+
+            <div id="analyzer-progress" class="analyzer-progress hidden" role="status" aria-live="polite">
+                <span class="spinner-dot" aria-hidden="true"></span>
+                <span>Extracting text and preparing simple explanation...</span>
+            </div>
+
+            <div id="analyzer-error" class="flash-card flash-error hidden" role="alert"></div>
+
+            <div class="helper-card">
+                <strong>Safe &amp; Private Interpretation</strong>
+                <p>SEHAT META keeps original numbers and units intact and never invents lab ranges or medical diagnoses. Private files stay protected under your account.</p>
+            </div>
+        </form>
+
+        <section id="analyzer-results-panel" class="card analyzer-results-card" aria-live="polite">
+            <div id="analyzer-placeholder" class="empty-state">
+                <p class="eyebrow">Step-by-Step Output</p>
+                <h2>Your simplified report explanation will appear here</h2>
+                <p class="empty-copy">
+                    Results are organized into 7 clear sections (A–G): Report Overview, Understanding Your Results,
+                    Important Findings, Possible Health Significance, Health Suggestions, Doctor Consultation questions,
+                    and Important Disclaimer.
+                </p>
+                {% if recent_reports %}
+                <div class="recent-inline">
+                    <h3>Recent Reports in Your Vault</h3>
+                    <ul class="compact-list">
+                        {% for item in recent_reports[:3] %}
+                        <li class="compact-list__item">
+                            <div>
+                                <strong><a href="{{ url_for('medical_record_detail', report_id=item['id']) }}">{{ item['report_name'] }}</a></strong>
+                                <span>{{ item['report_type'] }} &middot; {{ item['created_at'] }}</span>
+                            </div>
+                            <a class="secondary-btn compact-btn" href="{{ url_for('medical_record_detail', report_id=item['id']) }}">Open</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            <div id="analyzer-output" class="hidden">
+                <div class="analysis-header">
+                    <div>
+                        <p class="eyebrow" id="analysis-type-badge">Medical Report</p>
+                        <h2 id="analysis-title">Report Explanation</h2>
+                        <div class="analysis-meta-row">
+                            <span id="analysis-detected-lang" class="meta-chip">Report Language: English</span>
+                            <span id="analysis-target-lang" class="meta-chip">Explained In: English</span>
+                        </div>
+                    </div>
+                    <div class="analysis-header-actions">
+                        <button id="analysis-listen-btn" class="speaker-toggle is-on" type="button" data-speech-text="" data-speech-lang="English">
+                            <span class="speaker-toggle__icon" aria-hidden="true"></span>
+                            <span>Listen</span>
+                        </button>
+                        <a id="analysis-vault-link" class="secondary-btn compact-btn hidden" href="#">Open in My Records</a>
+                    </div>
+                </div>
+
+                <div id="analysis-sections-grid" class="analysis-sections-grid"></div>
+
+                <details class="extracted-preview-box">
+                    <summary>View Extracted Report Text</summary>
+                    <pre id="analysis-extracted-preview" class="summary-pre"></pre>
+                </details>
+            </div>
+        </section>
+    </section>
+</main>
+{% endblock %}

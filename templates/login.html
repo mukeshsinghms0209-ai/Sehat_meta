@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Login — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="auth-shell">
+    <section class="auth-stage card">
+        <div class="auth-copy">
+            <p class="eyebrow">Private Member Access</p>
+            <h1>Sign in to {{ app_title }}</h1>
+            <p class="auth-tagline">{{ app_tagline }}</p>
+            <p>
+                Understand your medical reports, keep your private health records organized,
+                talk with the multilingual health assistant, and check local weather precautions in one place.
+            </p>
+            <ul class="info-list">
+                <li>Multilingual Medical Report Analyzer (English, Hindi, Gujarati, Telugu, Tamil)</li>
+                <li>Private My Medical Records vault tied strictly to your account</li>
+                <li>Voice &amp; text AI Health Assistant with speaker playback</li>
+                <li>Weather Health Guide and nearby hospital finder</li>
+            </ul>
+        </div>
+        <div class="auth-card-panel">
+            <img src="{{ url_for('static', filename='images/care-hero.svg') }}" alt="SEHAT META healthcare companion illustration" />
+            <form action="{{ url_for('login') }}" method="post" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div class="field-group">
+                    <label for="login-email">Email</label>
+                    <input id="login-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required />
+                </div>
+                <div class="field-group">
+                    <label for="login-password">Password</label>
+                    <input id="login-password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required />
+                </div>
+                <button class="primary-btn" type="submit">Sign In to SEHAT META</button>
+                <p class="auth-footnote">New to {{ app_title }}? <a href="{{ url_for('register_page') }}">Create your free account</a>.</p>
+            </form>
+        </div>
+    </section>
+</main>
+{% endblock %}

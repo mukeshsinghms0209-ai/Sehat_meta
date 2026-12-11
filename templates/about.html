@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}About — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="page-shell">
+    <section class="story-hero card">
+        <div class="story-copy">
+            <p class="eyebrow">Why SEHAT META exists</p>
+            <h1>Understand Your Health. Live Better.</h1>
+            <p>
+                {{ app_title }} is built for families in both rural and urban communities who want clear, respectful,
+                and accessible health guidance in familiar languages. From simplifying complex medical reports to keeping
+                personal health records safe and offering voice-assisted explanations, {{ app_title }} helps you prepare
+                for better medical conversations.
+            </p>
+            <div class="story-points">
+                <span>Multilingual report analyzer &amp; OCR</span>
+                <span>Private medical report vault</span>
+                <span>Voice &amp; text assistant in 5 languages</span>
+                <span>Weather health &amp; hospital finder</span>
+            </div>
+        </div>
+        <div class="story-art">
+            <img src="{{ url_for('static', filename='images/community-shield.svg') }}" alt="SEHAT META healthcare safety illustration" />
+        </div>
+    </section>
+
+    <section class="feature-grid">
+        <article class="card feature-card">
+            <h2>Accessible for everyone</h2>
+            <p>Clean layouts, high-contrast typography, spoken answers, and regional language support (English, Hindi, Gujarati, Telugu, Tamil) reduce barriers for non-technical users.</p>
+        </article>
+        <article class="card feature-card">
+            <h2>Built around medical safety</h2>
+            <p>{{ app_title }} explains terms and highlights report flags without fabricating values, prescribing medicines, or claiming confirmed diagnoses.</p>
+        </article>
+        <article class="card feature-card accent-card">
+            <h2>Supports — never replaces — doctors</h2>
+            <p>{{ app_title }} helps you understand reports and prepare questions. Always consult licensed healthcare professionals for medical diagnosis, prescriptions, and urgent care.</p>
+        </article>
+    </section>
+
+    <section class="mission-grid section-gap">
+        <article class="card mission-card">
+            <p class="eyebrow">How it helps daily life</p>
+            <h2>Upload, listen, understand</h2>
+            <ol class="info-list ordered-list">
+                <li>Upload a PDF or photo of a medical report and choose your preferred language.</li>
+                <li>Read or listen to the structured A–G report explanation and save it in My Medical Records.</li>
+                <li>Ask follow-up questions in the AI Health Assistant by typing or speaking.</li>
+                <li>Check local weather precautions, personalized insights, and nearby hospitals anytime.</li>
+            </ol>
+        </article>
+        <article class="card mission-card">
+            <p class="eyebrow">Privacy by design</p>
+            <h2>Your records stay private</h2>
+            <p>
+                Uploaded reports are stored privately on the server, isolated strictly to your authenticated user account,
+                validated for safe file types, and never exposed via public links.
+            </p>
+        </article>
+    </section>
+</main>
+{% endblock %}

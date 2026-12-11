@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Weather Health Guide — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="page-shell">
+    <section class="utility-hero card">
+        <div>
+            <p class="eyebrow">Weather-Based Health Guide · Today Weather Guide</p>
+            <h1>Check local weather and practical daily health precautions.</h1>
+            <p>Allow location permission for automatic lookup or enter any city, town, or village manually. {{ app_title }} never assumes your location or generates weather data without live readings.</p>
+        </div>
+        <img class="hero-inline-art" src="{{ url_for('static', filename='images/community-shield.svg') }}" alt="Weather health guide illustration" />
+    </section>
+
+    <section class="weather-layout">
+        <div class="card finder-form">
+            <form method="get" action="{{ url_for('weather_page') }}" class="finder-form-inner" id="weather-search-form">
+                <div class="field-group">
+                    <label for="weather-location">Manual Location Selection</label>
+                    <input id="weather-location" type="text" name="location" value="{{ location }}" placeholder="e.g. Surat, Hyderabad, Chennai, Jaipur" />
+                </div>
+                <button class="primary-btn" type="submit">Show Weather &amp; Care Guide</button>
+            </form>
+
+            <div class="weather-location-actions">
+                <button id="weather-geolocate-btn" class="secondary-btn" type="button">
+                    Use My Location (Requires Permission)
+                </button>
+                <p id="weather-geolocate-status" class="muted-note">Location is requested only when you click the button above.</p>
+            </div>
+
+            <div class="helper-card">
+                <strong>Accurate Local Guidance</strong>
+                <p>Displays current temperature, feels-like, humidity, wind speed, today's min/max range, rain probability, and air quality when available.</p>
+            </div>
+        </div>
+
+        <section class="weather-stack">
+            <article class="card weather-hero-card">
+                <div class="weather-hero-card__header">
+                    <div>
+                        <p class="eyebrow">Current Weather</p>
+                        <h2>{{ weather.location if weather and weather.get('location') else (location or "Select a location") }}</h2>
+                        {% if weather and not weather.get('error') %}
+                        <p class="weather-updated-note">
+                            {% if weather.get('condition') %}{{ weather.get('condition') }} &middot; {% endif %}
+                            {% if weather.get('updated_at') %}Last updated: {{ weather.get('updated_at') }}{% endif %}
+                        </p>
+                        {% endif %}
+                    </div>
+                    {% if weather and weather.get('current') %}
+                    <div class="weather-temp">{{ weather.current.temperature_2m }}<span>&deg;C</span></div>
+                    {% endif %}
+                </div>
+
+                {% if weather and weather.get('error') %}
+                <div class="flash-card flash-error" role="alert">{{ weather.get('error') }}</div>
+                {% elif weather and weather.get('current') %}
+                <div class="weather-stats">
+                    <div class="weather-stat">
+                        <span>Feels Like</span>
+                        <strong>{{ weather.current.apparent_temperature }}&deg;C</strong>
+                    </div>
+                    <div class="weather-stat">
+                        <span>Humidity</span>
+                        <strong>{{ weather.current.relative_humidity_2m }}%</strong>
+                    </div>
+                    <div class="weather-stat">
+                        <span>Wind Speed</span>
+                        <strong>{{ weather.current.wind_speed_10m }} km/h</strong>
+                    </div>
+                    <div class="weather-stat">
+                        <span>Rain Probability</span>
+                        <strong>{{ weather.today.rain_chance if weather.today and weather.today.rain_chance is not none else 'N/A' }}{% if weather.today and weather.today.rain_chance is not none %}%{% endif %}</strong>
+                    </div>
+                </div>
+                {% else %}
+                <p class="empty-copy">Enter a city or tap "Use My Location" to view real-time weather conditions and health precautions.</p>
+                {% endif %}
+            </article>
+
+            <article class="card feature-card">
+                <h2>Today's Range &amp; Air Quality</h2>
+                {% if weather and not weather.get('error') and weather.get('today') %}
+                <div class="weather-range">
+                    <div>
+                        <span>Today's Minimum</span>
+                        <strong>{{ weather.today.min_temp }}&deg;C</strong>
+                    </div>
+                    <div>
+                        <span>Today's Maximum</span>
+                        <strong>{{ weather.today.max_temp }}&deg;C</strong>
+                    </div>
+                </div>
+                {% if weather.get('air_quality') %}
+                <div class="aqi-summary-box">
+                    <div class="aqi-badge-row">
+                        <span>Air Quality (US AQI)</span>
+                        <strong>{{ weather.air_quality.us_aqi|int if weather.air_quality.us_aqi is not none else 'N/A' }} &middot; {{ weather.air_quality.level }}</strong>
+                    </div>
+                    <p class="muted-note">{{ weather.air_quality.advice }}</p>
+                    {% if weather.air_quality.pm2_5 is not none %}
+                    <p class="muted-note">PM2.5: {{ weather.air_quality.pm2_5 }} &micro;g/m&sup3;{% if weather.air_quality.pm10 is not none %} &middot; PM10: {{ weather.air_quality.pm10 }} &micro;g/m&sup3;{% endif %}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% else %}
+                <p class="empty-copy">Temperature range and air quality readings appear once weather data is loaded.</p>
+                {% endif %}
+            </article>
+        </section>
+    </section>
+
+    <section class="feature-grid section-gap">
+        <article class="card feature-card accent-card">
+            <h2>Weather-Based Health Suggestions</h2>
+            <ul class="info-list">
+                {% for item in weather_precautions %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+        <article class="card feature-card">
+            <h2>Everyday Safety Habits</h2>
+            <ul class="info-list">
+                <li>Carry safe drinking water in warm weather or long outdoor travel.</li>
+                <li>Wear breathable clothes in heat and warm layers in cold winds.</li>
+                <li>Keep an umbrella ready during rain and protect drinking water hygiene.</li>
+                <li>Use a clean mask if dust or air pollution rises near busy roads.</li>
+            </ul>
+        </article>
+        <article class="card feature-card">
+            <h2>When to Take Extra Care</h2>
+            <ul class="info-list">
+                <li>Young children, older adults, and pregnant women are more sensitive to extreme heat or cold.</li>
+                <li>People with asthma or breathing issues should limit outdoor exertion when air quality drops.</li>
+                <li>Seek prompt medical care for dizziness, heat exhaustion, wheezing, or persistent fever.</li>
+            </ul>
+        </article>
+    </section>
+</main>
+{% endblock %}

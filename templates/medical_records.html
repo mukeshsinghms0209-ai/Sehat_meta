@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}My Medical Records — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="page-shell">
+    <section class="utility-hero card compact-hero">
+        <div>
+            <p class="eyebrow">Personal Medical Report Vault</p>
+            <h1>My Medical Records</h1>
+            <p>All your uploaded reports and AI explanations are stored privately under your account and are never publicly accessible.</p>
+        </div>
+        <div class="summary-hero-actions">
+            <a class="primary-btn" href="{{ url_for('report_analyzer_page') }}">+ Upload &amp; Analyze Report</a>
+        </div>
+    </section>
+
+    <section class="card vault-toolbar-card">
+        <div class="vault-toolbar">
+            <div class="field-group vault-search-group">
+                <label class="visually-hidden" for="vault-search">Search your medical records</label>
+                <input id="vault-search" type="search" placeholder="Search by report name, type, or language..." />
+            </div>
+            <span class="meta-chip">{{ reports|length }} Saved Report{{ '' if reports|length == 1 else 's' }}</span>
+        </div>
+
+        {% if reports %}
+        <div id="vault-records-grid" class="records-grid">
+            {% for report in reports %}
+            <article class="card record-card" data-search="{{ (report['report_name'] ~ ' ' ~ report['report_type'] ~ ' ' ~ report['report_language'] ~ ' ' ~ report['preferred_language'])|lower }}">
+                <div class="record-card__head">
+                    <div>
+                        <p class="panel-kicker">{{ report['report_type'] }}</p>
+                        <h2><a href="{{ url_for('medical_record_detail', report_id=report['id']) }}">{{ report['report_name'] }}</a></h2>
+                    </div>
+                    <span class="meta-chip">{{ report['preferred_language'] }}</span>
+                </div>
+                <div class="record-meta">
+                    <span><strong>File:</strong> {{ report['original_filename'] }}</span>
+                    <span><strong>Detected Language:</strong> {{ report['report_language'] }}</span>
+                    <span><strong>Uploaded:</strong> {{ report['created_at'] }}</span>
+                    {% if report['updated_at'] != report['created_at'] %}
+                    <span><strong>Updated:</strong> {{ report['updated_at'] }}</span>
+                    {% endif %}
+                </div>
+                <div class="record-actions">
+                    <a class="primary-btn compact-btn" href="{{ url_for('medical_record_detail', report_id=report['id']) }}">Open Analysis</a>
+                    <a class="secondary-btn compact-btn" href="{{ url_for('medical_record_file', report_id=report['id']) }}" target="_blank" rel="noreferrer">View File</a>
+                    <form method="post" action="{{ url_for('delete_medical_record', report_id=report['id']) }}" class="inline-form" onsubmit="return confirm('Delete this medical report permanently from your vault?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button class="danger-outline-btn compact-btn" type="submit">Delete</button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h2>No medical reports saved yet</h2>
+            <p class="empty-copy">Upload a blood test, lab report, or clinical note in the Medical Report Analyzer to save it privately here.</p>
+            <a class="primary-btn" href="{{ url_for('report_analyzer_page') }}">Analyze Your First Report</a>
+        </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

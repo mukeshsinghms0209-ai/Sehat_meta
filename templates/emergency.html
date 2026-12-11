@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency Warning Guide — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="page-shell">
+    <section class="alert-hero card">
+        <div class="alert-icon">!</div>
+        <div>
+            <p class="eyebrow">Emergency Warning</p>
+            <h1>{{ app_title }} is not for medical emergencies.</h1>
+            <p>If there is chest pain, trouble breathing, fainting, stroke signs, heavy bleeding, overdose, seizures, or pregnancy danger signs, go to the nearest hospital or call emergency services immediately.</p>
+        </div>
+    </section>
+    <section class="feature-grid">
+        <article class="card feature-card">
+            <h2>Seek urgent human care first</h2>
+            <p>Call your local emergency ambulance number (e.g., 108 / 112 in India) or travel to the nearest emergency hospital immediately without waiting for AI chat replies.</p>
+        </article>
+        <article class="card feature-card">
+            <h2>Educational support only</h2>
+            <p>{{ app_title }} helps with general health understanding, report reading, and follow-up preparation — never emergency intervention.</p>
+        </article>
+        <article class="card feature-card accent-card">
+            <h2>High-risk warning signs</h2>
+            <p>Heavy bleeding, severe chest pressure, difficulty breathing, poisoning, sudden one-sided weakness or slurred speech, unconsciousness, or severe dehydration.</p>
+        </article>
+    </section>
+</main>
+{% endblock %}

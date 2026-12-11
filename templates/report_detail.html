@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}{{ report['report_name'] }} — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="page-shell">
+    <section class="utility-hero card compact-hero">
+        <div>
+            <p class="eyebrow">{{ report['report_type'] }} &middot; Saved {{ report['created_at'] }}</p>
+            <h1>{{ report['report_name'] }}</h1>
+            <p>
+                Original file: <strong>{{ report['original_filename'] }}</strong> &middot;
+                Detected report language: <strong>{{ report['report_language'] }}</strong> &middot;
+                Current explanation language: <strong id="detail-current-lang">{{ report['preferred_language'] }}</strong>
+            </p>
+        </div>
+        <div class="summary-hero-actions">
+            <a class="secondary-btn" href="{{ url_for('medical_records_page') }}">&larr; Back to My Records</a>
+            <a class="secondary-btn" href="{{ url_for('medical_record_file', report_id=report['id']) }}" target="_blank" rel="noreferrer">Open Original</a>
+            <a class="secondary-btn" href="{{ url_for('medical_record_file', report_id=report['id'], download='1') }}">Download</a>
+        </div>
+    </section>
+
+    <section class="card detail-controls-card">
+        <div class="detail-controls-row">
+            <div class="translate-bar">
+                <label for="detail-reanalyze-lang">Read / Listen in Language:</label>
+                <select id="detail-reanalyze-lang">
+                    <option value="English" {% if report['preferred_language'] == 'English' %}selected{% endif %}>English</option>
+                    <option value="Hindi" {% if report['preferred_language'] == 'Hindi' %}selected{% endif %}>Hindi (हिन्दी)</option>
+                    <option value="Gujarati" {% if report['preferred_language'] == 'Gujarati' %}selected{% endif %}>Gujarati (ગુજરાતી)</option>
+                    <option value="Telugu" {% if report['preferred_language'] == 'Telugu' %}selected{% endif %}>Telugu (తెలుగు)</option>
+                    <option value="Tamil" {% if report['preferred_language'] == 'Tamil' %}selected{% endif %}>Tamil (தமிழ்)</option>
+                </select>
+                <button id="detail-reanalyze-btn" class="primary-btn compact-btn" type="button" data-report-id="{{ report['id'] }}">Update Language</button>
+            </div>
+
+            <div class="analysis-header-actions">
+                <button
+                    id="detail-listen-btn"
+                    class="speaker-toggle is-on"
+                    type="button"
+                    data-speech-text="{{ report['analysis'].get('speech_text', '') }}"
+                    data-speech-lang="{{ report['preferred_language'] }}"
+                >
+                    <span class="speaker-toggle__icon" aria-hidden="true"></span>
+                    <span>Listen to Explanation</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="detail-sections-grid" class="analysis-sections-grid section-gap">
+            {% for sec in report['analysis'].get('sections', []) %}
+            <article class="analysis-section-card analysis-section-card--{{ sec['key'] }}">
+                <h3>{{ sec['title'] }}</h3>
+                <p>{{ sec['content'] }}</p>
+            </article>
+            {% endfor %}
+        </div>
+
+        <details class="extracted-preview-box section-gap">
+            <summary>View Extracted Original Report Text</summary>
+            <pre class="summary-pre">{{ report['extracted_text'] }}</pre>
+        </details>
+    </section>
+
+    <section class="detail-manage-grid section-gap">
+        <form method="post" action="{{ url_for('update_medical_record', report_id=report['id']) }}" enctype="multipart/form-data" class="card finder-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <h2>Upload Updated Report or Rename</h2>
+            <div class="field-group">
+                <label for="update-report-name">Report Name</label>
+                <input id="update-report-name" name="report_name" type="text" value="{{ report['report_name'] }}" required />
+            </div>
+            <div class="form-row-two">
+                <div class="field-group">
+                    <label for="update-source-lang">Report Language Hint</label>
+                    <select id="update-source-lang" name="report_language">
+                        <option value="auto" selected>Auto Detect</option>
+                        <option value="English">English</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="Gujarati">Gujarati</option>
+                        <option value="Telugu">Telugu</option>
+                        <option value="Tamil">Tamil</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="update-preferred-lang">Explanation Language</label>
+                    <select id="update-preferred-lang" name="preferred_language">
+                        <option value="English" {% if report['preferred_language'] == 'English' %}selected{% endif %}>English</option>
+                        <option value="Hindi" {% if report['preferred_language'] == 'Hindi' %}selected{% endif %}>Hindi</option>
+                        <option value="Gujarati" {% if report['preferred_language'] == 'Gujarati' %}selected{% endif %}>Gujarati</option>
+                        <option value="Telugu" {% if report['preferred_language'] == 'Telugu' %}selected{% endif %}>Telugu</option>
+                        <option value="Tamil" {% if report['preferred_language'] == 'Tamil' %}selected{% endif %}>Tamil</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field-group">
+                <label for="update-report-file">Replace With Updated Report File (Optional · PDF/JPG/PNG)</label>
+                <input id="update-report-file" name="report_file" type="file" accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+            <button class="primary-btn" type="submit">Save Updates</button>
+        </form>
+
+        <section class="card feature-card accent-card">
+            <h2>Manage Record</h2>
+            <p>Need to remove this report permanently? Deleting removes both the extracted analysis and the privately stored file from the server.</p>
+            <form method="post" action="{{ url_for('delete_medical_record', report_id=report['id']) }}" onsubmit="return confirm('Permanently delete this medical report?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="emergency-btn" type="submit">Delete Medical Report</button>
+            </form>
+        </section>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Visit Summary — {{ app_title }}{% endblock %}
+
+{% block body %}
+<main class="page-shell">
+    <section class="utility-hero card compact-hero">
+        <div>
+            <p class="eyebrow">Doctor Summary</p>
+            <h1>Carry a clear visit summary to your clinic appointment.</h1>
+            <p>Review, listen to, copy, or print the structured visit summary created from your {{ app_title }} assistant conversation.</p>
+        </div>
+        <div class="summary-hero-actions">
+            <a class="secondary-btn" href="{{ url_for('assistant_page') }}">Back to AI Assistant</a>
+        </div>
+    </section>
+    <section class="card summary-page-card">
+        <div class="summary-toolbar">
+            <button id="copy-summary" class="secondary-btn" type="button">Copy to Clipboard</button>
+            <button id="listen-summary" class="secondary-btn" type="button">Listen</button>
+            <button id="download-summary" class="primary-btn" type="button">Print / Save PDF</button>
+        </div>
+        <pre id="summary-page-content" class="summary-pre">No summary available yet. Create a doctor summary from the AI Health Assistant page first.</pre>
+    </section>
+</main>
+{% endblock %}
